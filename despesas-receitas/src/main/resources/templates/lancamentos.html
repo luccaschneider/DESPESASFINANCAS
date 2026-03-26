@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Despesas & Receitas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>💰 Despesas &amp; Receitas</h1>
+        <p>Gerenciamento Financeiro Pessoal</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- Cards de Resumo -->
+    <div class="cards-resumo">
+        <div class="card receita">
+            <div class="card-icon">📈</div>
+            <div class="card-info">
+                <span class="card-label">Total Receitas</span>
+                <span class="card-valor" th:text="'R$ ' + ${#numbers.formatDecimal(totalReceitas, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+            </div>
+        </div>
+        <div class="card despesa">
+            <div class="card-icon">📉</div>
+            <div class="card-info">
+                <span class="card-label">Total Despesas</span>
+                <span class="card-valor" th:text="'R$ ' + ${#numbers.formatDecimal(totalDespesas, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+            </div>
+        </div>
+        <div class="card saldo" th:classappend="${saldo >= 0} ? 'positivo' : 'negativo'">
+            <div class="card-icon">💼</div>
+            <div class="card-info">
+                <span class="card-label">Saldo</span>
+                <span class="card-valor" th:text="'R$ ' + ${#numbers.formatDecimal(saldo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Lançamentos -->
+    <div class="tabela-container">
+        <div class="tabela-header">
+            <h2>📋 Lançamentos</h2>
+            <span class="badge" th:text="${lancamentos.size()} + ' registros'">0 registros</span>
+        </div>
+
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Descrição</th>
+                    <th>Data</th>
+                    <th>Valor</th>
+                    <th>Tipo</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="l : ${lancamentos}"
+                    th:class="${l.tipoLancamento.name() == 'RECEITA'} ? 'linha-receita' : 'linha-despesa'">
+                    <td th:text="${l.id}">1</td>
+                    <td th:text="${l.descricao}">Descrição</td>
+                    <td th:text="${#temporals.format(l.dataLancamento, 'dd/MM/yyyy')}">01/01/2025</td>
+                    <td class="valor" th:text="'R$ ' + ${#numbers.formatDecimal(l.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                    <td>
+                        <span th:class="'badge-tipo ' + ${l.tipoLancamento.name().toLowerCase()}"
+                              th:text="${l.tipoLancamento.name()}">TIPO</span>
+                    </td>
+                    <td>
+                        <span th:class="'badge-situacao ' + ${l.situacao.name().toLowerCase()}"
+                              th:text="${l.situacao.name()}">SITUAÇÃO</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(lancamentos)}">
+                    <td colspan="6" class="vazio">Nenhum lançamento encontrado.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+<footer>
+    <p>Univates &mdash; Gerência de Configuração de Software &mdash; 2026/A</p>
+</footer>
+
+</body>
+</html>
